@@ -21,4 +21,5 @@ Este documento registra como ferramentas de IA foram utilizadas durante o desenv
   - Definição da stack enxuta (Python/FastAPI + SQLite + pytest + Typer/Rich) para eliminar fricção de setup na avaliação.
   - Compressão do cronograma de desenvolvimento para 4 dias, reservando 3 dias para revisão, evals, documentação fina e ensaio da apresentação de 20 minutos.
 - **Erros / Correções necessárias:**
-  - *(Registrar aqui qualquer ajuste que você fizer ao revisar `01-gateway-core` ou durante a implementação.)*
+  - Na primeira geração de `src/gateway/auth.py` e `src/gateway/main.py`, a IA usou `Depends(...)` como valor padrão de parâmetro (padrão antigo do FastAPI), disparando 5 alertas `B008` no `ruff`. Corrigido para `Annotated[..., Depends(...)]` e `Annotated[..., Header(...)]`.
+  - Adicionado `asyncio_default_fixture_loop_scope = "function"` no `pyproject.toml` para eliminar warning de depreciação do `pytest-asyncio`.
