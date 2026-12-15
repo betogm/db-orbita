@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# SQLite / local data
+*.db
+*.db-shm
+*.db-wal
+data/
+
+# Environment & IDE
+.env
+.env.local
+.vscode/
+.idea/
+
+# OS & Office temp files
+.DS_Store
+*.docx
+.~lock.*

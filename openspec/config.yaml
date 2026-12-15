@@ -1,0 +1,26 @@
+schema: spec-driven
+
+context: |
+  Language: pt-BR
+  All artifacts must be written in pt-BR.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Projeto: Plataforma Órbita (Gateway, Office e Dev) — Vértice.
+  Stack: Python 3.12+, FastAPI, SQLite, Pydantic v2, pytest, Typer + Rich (CLIs), uv.
+
+  Invariantes arquiteturais:
+  - Isolamento estrito multi-tenant: dados, orçamentos e auditoria do Tenant A nunca podem ser lidos ou alterados pelo Tenant B.
+  - Mascaramento de PII (CPF e e-mail) ocorre SEMPRE antes de qualquer payload ser enviado ao provedor de modelo.
+  - Orçamento mensal por equipe (team_id dentro de tenant_id) emite aviso no limiar configurado (padrão 80%) e bloqueia (HTTP 429) ao atingir 100%.
+  - Toda requisição processada (sucesso ou bloqueio) gera registro imutável na trilha de auditoria.
+  - Provedores de modelo seguem interface plugável (ModelProvider) com modelos simulados determinísticos para execução offline e testes/evals reproduzíveis.
+
+skillsScope: project
+
+rules:
+  proposal:
+    - Sempre declarar explicitamente o que está fora de escopo (Non-Goals).
+  specs:
+    - Usar cenários verificáveis (Given/When/Then) que possam virar testes pytest diretamente.
+  tasks:
+    - Manter tarefas pequenas e testáveis; cada tarefa deve indicar o teste correspondente.
