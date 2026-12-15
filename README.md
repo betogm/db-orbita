@@ -1,19 +1,22 @@
 # Plataforma Órbita — Gateway, Office e Dev
 
-> **Desafio Técnico (Tech Lead)** — Vértice / Plataforma de IA corporativa multi-tenant.
+> **Desafio Técnico (Tech Lead)** — Plataforma corporativa de IA multi-tenant (Vértice).
 
 ## Visão Geral
 
-A **Órbita** é composta por três frentes:
-- **Órbita Gateway (`src/gateway/`)**: camada única de acesso a modelos de IA com isolamento multi-tenant, roteamento custo × complexidade, orçamento mensal por equipe (aviso/bloqueio), trilha de auditoria e mascaramento de PII (CPF e e-mail).
-- **Órbita Office (`src/office/`)**: protótipo focado em áreas não técnicas (resumo e extração de ações de atas/e-mails corporativos com proteção de PII).
-- **Órbita Dev (`src/dev/`)**: protótipo integrado ao fluxo de engenharia (revisão automatizada de `git diff` / PR via CLI).
+A **Órbita** organiza o acesso corporativo a modelos de IA em um monorepo com **3 componentes desacoplados em runtime** (comunicação exclusiva via contrato HTTP):
+
+- **Órbita Gateway (`src/gateway/`)**: camada única de acesso aos modelos de IA com isolamento multi-tenant, roteamento custo × complexidade, orçamento mensal por equipe (aviso em 80% e bloqueio `HTTP 429` em 100%), trilha de auditoria imutável e mascaramento de PII (CPF e e-mail) antes de enviar o prompt ao modelo.
+- **Órbita Office (`src/office/`)**: protótipo focado em áreas não técnicas (resumo e extração de ações de atas/e-mails corporativos com proteção de PII) *(próxima fatia — `03-prototypes-office-dev`)*.
+- **Órbita Dev (`src/dev/`)**: protótipo integrado ao fluxo de engenharia (revisão automatizada de `git diff` / PR via CLI) *(próxima fatia — `03-prototypes-office-dev`)*.
+
+---
 
 ## Mapa dos Entregáveis
 
 | # | Entregável | Localização |
 | :-: | :--- | :--- |
-| 1 | Especificação antes do código (SDD / OpenSpec) | [openspec/](openspec/) |
+| 1 | Especificação antes do código (SDD / OpenSpec) | [openspec/](openspec/) (`specs/` consolidadas + `changes/archive/`) |
 | 2 | Código, testes automatizados e evals | [src/](src/), [tests/](tests/), [evals/](evals/) |
 | 3 | Fluxos e protótipos (Office e Dev) | [docs/prototypes.md](docs/prototypes.md), [src/office/](src/office/), [src/dev/](src/dev/) |
 | 4 | Documento de arquitetura e decisões | [docs/architecture.md](docs/architecture.md) |
@@ -21,17 +24,122 @@ A **Órbita** é composta por três frentes:
 | 6 | Registro de uso de IA e correções | [docs/ai-usage-log.md](docs/ai-usage-log.md) |
 | 7 | Instruções para rodar | Este arquivo (`README.md`) |
 
-## Como rodar (em construção)
+---
 
-> Pré-requisitos: Python 3.12+ e `uv` (ou `pip`).
+## Pré-requisitos e Instalação
+
+- **Python 3.12+**
+- **[uv](https://docs.astral.sh/uv/)** (gerenciador de ambiente e dependências com `uv.lock`)
+- *(Opcional, para validar specs)* **Node.js 20+** e `@fission-ai/openspec` (`npm i -g @fission-ai/openspec`)
 
 ```bash
-# Instalar dependências
+# Instalar dependências exatas do lockfile
 uv sync
+```
 
-# Rodar testes automatizados
-uv run pytest
+---
 
-# Validar especificações OpenSpec
+## Como rodar o Órbita Gateway
+
+```bash
+# Subir a API FastAPI localmente (cria e popula o SQLite automaticamente em data/orbita_gateway.db)
+uv run uvicorn src.gateway.main:app --reload
+```
+
+- **Swagger UI (interativo com botão Authorize):** `http://127.0.0.1:8000/docs`
+- **Contrato OpenAPI JSON:** `http://127.0.0.1:8000/openapi.json`
+- **Health check:** `http://127.0.0.1:8000/health`
+
+### Variáveis de ambiente
+
+| Variável | Padrão | Descrição |
+| :--- | :--- | :--- |
+| `ORBITA_DB_PATH` | `data/orbita_gateway.db` | Caminho do banco SQLite (use `:memory:` para execução volátil em testes). |
+
+### Tenants e chaves de demonstração (seed automático)
+
+Ao iniciar, o Gateway provisiona dois clientes isolados com dados segregados por `tenant_id`:
+
+| Tenant | `X-API-Key` | Equipes (`team_id`) e orçamento mensal padrão |
+| :--- | :--- | :--- |
+| `vertice` | `orbita-vertice-key` | `engenharia` ($50), `juridico` ($25), `financeiro` ($20) |
+| `acme` | `orbita-acme-key` | `engenharia` ($40), `operacoes` ($15) |
+
+> **Dica no Swagger UI:** clique em **Authorize** no topo de `/docs`, cole `orbita-vertice-key` (ou `orbita-acme-key`) e teste todos os endpoints com um clique.
+
+### Exemplos rápidos via `curl`
+
+```bash
+# 1. Inferência simples -> roteada para orbita-fast, com mascaramento automático de CPF e e-mail
+curl -s -X POST http://127.0.0.1:8000/v1/completions \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: orbita-vertice-key" \
+  -d '{
+    "team_id": "juridico",
+    "user_id": "carla@vertice.com.br",
+    "prompt": "Resuma o pedido do cliente CPF 529.982.247-25 (contato maria@cliente.com.br)."
+  }'
+
+# 2. Revisão de código -> roteada para orbita-reasoning (custo maior, raciocínio profundo)
+curl -s -X POST http://127.0.0.1:8000/v1/completions \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: orbita-acme-key" \
+  -d '{
+    "team_id": "engenharia",
+    "user_id": "dev@acme.com",
+    "task_type": "code_review",
+    "prompt": "diff --git a/auth.py b/auth.py\n+token = input()"
+  }'
+
+# 3. Consultar consumo e status do orçamento mensal da equipe (ok | warning | blocked)
+curl -s http://127.0.0.1:8000/v1/teams/juridico/budget \
+  -H "X-API-Key: orbita-vertice-key"
+
+# 4. Consultar trilha de auditoria (retorna apenas registros do tenant autenticado)
+curl -s "http://127.0.0.1:8000/v1/audit?limit=20" \
+  -H "X-API-Key: orbita-vertice-key"
+```
+
+---
+
+## Configuração dos Modelos de IA (Simulados vs. Provedores Reais)
+
+### Por que o MVA usa modelos simulados determinísticos?
+Para garantir **execução 100% offline, custo zero, sem necessidade de chaves de API externas** e **testes/evals reproduzíveis**, o Gateway vem configurado com dois provedores simulados em [src/gateway/providers.py](src/gateway/providers.py):
+
+| Modelo | Input / 1k tokens | Output / 1k tokens | Critério de roteamento (`src/gateway/router.py`) |
+| :--- | :---: | :---: | :--- |
+| `orbita-fast` | `$0.0005` | `$0.0015` | Padrão para prompts curtos (`< 400` chars) e baixa complexidade |
+| `orbita-reasoning` | `$0.0050` | `$0.0150` | `task_type` complexo (`code_review`, `architecture`, `root_cause`, `contract_analysis`), sinais no texto (`diff --git`, `Traceback`, análise crítica/arquitetura) ou prompt `>= 400` chars |
+
+### Como plugar provedores reais (OpenAI, Anthropic, Vertex AI / Gemini)
+O Gateway depende apenas do contrato `ModelProvider` (Python `Protocol`) em [src/gateway/providers.py](src/gateway/providers.py):
+
+```python
+class ModelProvider(Protocol):
+    model_name: ModelName
+    def generate(self, prompt: str, task_type: str | None = None) -> ProviderResult: ...
+```
+
+Para trocar qualquer modelo simulado por um LLM real sem alterar roteamento, PII, orçamento ou auditoria:
+1. Implemente uma classe compatível com `ModelProvider` (ex.: `GeminiProvider` ou `OpenAIProvider`) lendo a chave da API via variável de ambiente (ex.: `GEMINI_API_KEY` ou `OPENAI_API_KEY`).
+2. Registre a instância no `ProviderRegistry` em [src/gateway/providers.py](src/gateway/providers.py) mapeando `"orbita-fast"` (ex.: `gemini-2.5-flash` / `gpt-4o-mini`) e `"orbita-reasoning"` (ex.: `gemini-2.5-pro` / `o3`).
+3. Ajuste a tabela `DEFAULT_MODEL_PRICING` em [src/gateway/config.py](src/gateway/config.py) com o preço vigente de cada provedor.
+
+---
+
+## Testes, Lint e Validação SDD (OpenSpec)
+
+```bash
+# Rodar toda a suíte de testes automatizados (31 testes)
+uv run pytest -v
+
+# Verificar qualidade e estilo de código (Ruff)
+uv run ruff check src tests
+
+# Listar especificações consolidadas (OpenSpec)
+openspec list --specs
+
+# Validar specs/changes ativas
 openspec validate
 ```
