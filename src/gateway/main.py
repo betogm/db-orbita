@@ -15,10 +15,26 @@ from src.gateway.router import select_model
 from src.gateway.schemas import (
     CompletionRequest,
     CompletionResponse,
+    ErrorResponse,
     HealthResponse,
     TeamInfo,
     UsageInfo,
 )
+
+OPENAPI_TAGS = [
+    {
+        "name": "Health",
+        "description": "Verificação de saúde e disponibilidade do Órbita Gateway.",
+    },
+    {
+        "name": "Tenants",
+        "description": "Recursos isolados por cliente (tenant), autenticados via X-API-Key.",
+    },
+    {
+        "name": "Completions",
+        "description": "Inferência governada com roteamento custo × complexidade.",
+    },
+]
 
 
 def create_app(settings: GatewaySettings | None = None) -> FastAPI:
@@ -38,18 +54,37 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
     app = FastAPI(
         title="Órbita Gateway",
         version="0.1.0",
-        description="Camada única de acesso a modelos de IA com isolamento multi-tenant e governança.",
+        description=(
+            "Camada única de acesso a modelos de IA com isolamento multi-tenant, "
+            "roteamento custo × complexidade e governança.\n\n"
+            "**Chaves de demonstração:** `orbita-vertice-key` (tenant `vertice`) e "
+            "`orbita-acme-key` (tenant `acme`). Clique em **Authorize** acima para autenticar."
+        ),
+        openapi_tags=OPENAPI_TAGS,
         lifespan=lifespan,
     )
     app.state.settings = cfg
     app.state.db = db
     app.state.providers = providers
 
-    @app.get("/health", response_model=HealthResponse)
+    @app.get(
+        "/health",
+        response_model=HealthResponse,
+        tags=["Health"],
+        summary="Verifica saúde do serviço",
+    )
     def health() -> HealthResponse:
         return HealthResponse()
 
-    @app.get("/v1/teams", response_model=list[TeamInfo])
+    @app.get(
+        "/v1/teams",
+        response_model=list[TeamInfo],
+        tags=["Tenants"],
+        summary="Lista equipes do tenant autenticado",
+        responses={
+            401: {"model": ErrorResponse, "description": "X-API-Key ausente ou inválida."},
+        },
+    )
     def list_teams(
         tenant: Annotated[TenantContext, Depends(get_tenant_context)],
         database: Annotated[GatewayDB, Depends(get_db)],
@@ -66,7 +101,16 @@ def create_app(settings: GatewaySettings | None = None) -> FastAPI:
             for t in teams
         ]
 
-    @app.post("/v1/completions", response_model=CompletionResponse)
+    @app.post(
+        "/v1/completions",
+        response_model=CompletionResponse,
+        tags=["Completions"],
+        summary="Executa inferência roteada entre orbita-fast e orbita-reasoning",
+        responses={
+            401: {"model": ErrorResponse, "description": "X-API-Key ausente ou inválida."},
+            403: {"model": ErrorResponse, "description": "Equipe não pertence ao tenant autenticado."},
+        },
+    )
     def create_completion(
         payload: CompletionRequest,
         tenant: Annotated[TenantContext, Depends(get_tenant_context)],

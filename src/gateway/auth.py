@@ -3,9 +3,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Depends, Header, HTTPException, Request, status
+from fastapi import Depends, HTTPException, Request, Security, status
+from fastapi.security import APIKeyHeader
 
 from src.gateway.db import GatewayDB, TeamRecord
+
+api_key_header = APIKeyHeader(
+    name="X-API-Key",
+    auto_error=False,
+    description="Chave de API do tenant (demo: 'orbita-vertice-key' ou 'orbita-acme-key').",
+)
 
 
 @dataclass(frozen=True)
@@ -20,7 +27,7 @@ def get_db(request: Request) -> GatewayDB:
 
 def get_tenant_context(
     db: Annotated[GatewayDB, Depends(get_db)],
-    x_api_key: Annotated[str | None, Header(alias="X-API-Key")] = None,
+    x_api_key: Annotated[str | None, Security(api_key_header)] = None,
 ) -> TenantContext:
     if not x_api_key:
         raise HTTPException(
