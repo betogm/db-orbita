@@ -7,8 +7,8 @@
 A **Órbita** organiza o acesso corporativo a modelos de IA em um monorepo com **3 componentes desacoplados em runtime** (comunicação exclusiva via contrato HTTP):
 
 - **Órbita Gateway (`src/gateway/`)**: camada única de acesso aos modelos de IA com isolamento multi-tenant, roteamento custo × complexidade, orçamento mensal por equipe (aviso em 80% e bloqueio `HTTP 429` em 100%), trilha de auditoria imutável e mascaramento de PII (CPF e e-mail) antes de enviar o prompt ao modelo.
-- **Órbita Office (`src/office/`)**: protótipo focado em áreas não técnicas (resumo e extração de ações de atas/e-mails corporativos com proteção de PII) *(próxima fatia — `03-prototypes-office-dev`)*.
-- **Órbita Dev (`src/dev/`)**: protótipo integrado ao fluxo de engenharia (revisão automatizada de `git diff` / PR via CLI) *(próxima fatia — `03-prototypes-office-dev`)*.
+- **Órbita Office (`src/office/app.py`)**: interface web simples (FastAPI + HTML) para áreas não técnicas (resumo e extração de ações de atas/e-mails corporativos com proteção de PII).
+- **Órbita Dev (`src/dev/cli.py`)**: CLI *one-shot* (Typer + Rich) integrada ao fluxo de engenharia (revisão automatizada de `git diff` / PR).
 
 ---
 
@@ -102,6 +102,33 @@ curl -s "http://127.0.0.1:8000/v1/audit?limit=20" \
 
 ---
 
+## Como rodar os Protótipos (Office Web e Dev CLI)
+
+Com o **Órbita Gateway** rodando na porta `8000` (`uv run uvicorn src.gateway.main:app --reload --port 8000`):
+
+### Órbita Office (Interface Web)
+```bash
+# Em outro terminal (porta 8001)
+uv run uvicorn src.office.app:app --reload --port 8001
+```
+Abra `http://127.0.0.1:8001` no navegador, cole uma ata/e-mail (ou anexe um arquivo `.txt`/`.md`) e clique em **Resumir com Órbita Gateway**.
+
+### Órbita Dev (CLI integrada ao `git diff`)
+```bash
+# Revisar alterações locais no repositório (git diff)
+uv run python -m src.dev.cli review --team engenharia --user dev@vertice.com.br
+
+# Revisar alterações staged (git diff --staged)
+uv run python -m src.dev.cli review --staged --team engenharia --user dev@vertice.com.br
+
+# Ou revisar um arquivo .diff específico
+uv run python -m src.dev.cli review --diff-file caminho/do/arquivo.diff --team engenharia --user dev@vertice.com.br
+```
+
+> **Variáveis de ambiente opcionais dos protótipos:** `ORBITA_GATEWAY_URL` (padrão `http://127.0.0.1:8000`) e `ORBITA_API_KEY` (padrão `orbita-vertice-key`).
+
+---
+
 ## Configuração dos Modelos de IA (Simulados vs. Provedores Reais)
 
 ### Por que o MVA usa modelos simulados determinísticos?
@@ -131,7 +158,7 @@ Para trocar qualquer modelo simulado por um LLM real sem alterar roteamento, PII
 ## Testes, Lint e Validação SDD (OpenSpec)
 
 ```bash
-# Rodar toda a suíte de testes automatizados (31 testes)
+# Rodar toda a suíte de testes automatizados (41 testes)
 uv run pytest -v
 
 # Verificar qualidade e estilo de código (Ruff)

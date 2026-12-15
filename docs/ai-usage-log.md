@@ -35,3 +35,16 @@ Este documento registra como ferramentas de IA foram utilizadas durante o desenv
 - **Erros / Correções necessárias:**
   - Primeira tentativa de filtrar `StarletteDeprecationWarning` usou `:DeprecationWarning` no `pyproject.toml` e não silenciou o aviso; ajustado para `:Warning` após validação real no `pytest`.
   - Na primeira implementação do cabeçalho `X-Orbita-Budget-Warning`, a IA enviou a mensagem em português com acentuação (`Atenção`, `orçamento`) dentro do header HTTP, causando `UnicodeDecodeError` no `starlette.testclient` (headers HTTP devem ser ASCII). Corrigido separando a mensagem amigável em pt-BR no JSON (`budget_warning`) de um valor estruturado ASCII-safe no header (`team=...; utilization_pct=...`).
+
+### Dia 3 — Protótipos Office Web e Dev CLI (`03-prototypes-office-dev`)
+- **Ferramenta / Assistente:** Antigravity CLI
+- **O que foi feito com apoio de IA:**
+  - Revisão de coerência da spec (`openspec-update-change`) após alteração humana no `proposal.md` migrando o Órbita Office de CLI para interface web (`src/office/app.py`).
+  - Documentação dos fluxos ponta a ponta (Mermaid + justificativa de 1 linha) em `docs/prototypes.md`.
+  - Implementação desacoplada (zero imports de `src.gateway.*`) de `src/office/app.py` (FastAPI + HTML + upload de arquivo) e `src/dev/cli.py` (Typer + Rich integrado ao `git diff`), com 10 novos testes em `tests/prototypes/`.
+- **Decisões humanas / Ajustes feitos:**
+  - Mudança intencional do Órbita Office de CLI para interface web simples (`src/office/app.py` na porta `8001`) para refletir melhor a persona não técnica na demonstração.
+  - Escolha do Órbita Dev como CLI *one-shot* (CI/hook-friendly) em vez de REPL interativo.
+- **Erros / Correções necessárias:**
+  - Dependência `python-multipart` não estava instalada para suportar `Form` e `UploadFile` no FastAPI; detectada antes da implementação e adicionada via `uv add python-multipart`.
+  - Na primeira versão de `src/dev/cli.py`, o `typer.Typer()` com apenas um `@app.command("review")` colapsou o subcomando para o root CLI, fazendo os 3 testes do `CliRunner` falharem com `exit_code == 2`. Corrigido adicionando `@app.callback()` explícito para preservar `review` como subcomando.
