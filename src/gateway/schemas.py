@@ -58,6 +58,37 @@ class CompletionResponse(BaseModel):
     usage: UsageInfo
     cost_usd: float = Field(..., ge=0.0)
     latency_ms: int = Field(..., ge=0)
+    budget_warning: str | None = None
+    pii_redacted_count: int = Field(default=0, ge=0)
+    pii_types_detected: list[str] = Field(default_factory=list)
+
+
+class BudgetStatusResponse(BaseModel):
+    tenant_id: str
+    team_id: str
+    year_month: str
+    monthly_budget_usd: float
+    warning_threshold: float
+    spent_usd: float
+    remaining_usd: float
+    utilization_pct: float
+    status: Literal["ok", "warning", "blocked"]
+
+
+class AuditLogEntry(BaseModel):
+    request_id: str
+    tenant_id: str
+    team_id: str
+    user_id: str
+    timestamp: str
+    year_month: str
+    model: str
+    routing_reason: str
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float
+    status: Literal["completed", "blocked_budget"]
+    pii_redacted_count: int
 
 
 class TeamInfo(BaseModel):

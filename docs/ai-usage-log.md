@@ -23,3 +23,15 @@ Este documento registra como ferramentas de IA foram utilizadas durante o desenv
 - **Erros / Correções necessárias:**
   - Na primeira geração de `src/gateway/auth.py` e `src/gateway/main.py`, a IA usou `Depends(...)` como valor padrão de parâmetro (padrão antigo do FastAPI), disparando 5 alertas `B008` no `ruff`. Corrigido para `Annotated[..., Depends(...)]` e `Annotated[..., Header(...)]`.
   - Adicionado `asyncio_default_fixture_loop_scope = "function"` no `pyproject.toml` para eliminar warning de depreciação do `pytest-asyncio`.
+
+### Dia 2 — OpenAPI/Swagger (`01b-gateway-openapi`) e Governança (`02-gateway-governance`)
+- **Ferramenta / Assistente:** Antigravity CLI
+- **O que foi feito com apoio de IA:**
+  - Change `01b-gateway-openapi`: configuração de `APIKeyHeader` (botão Authorize no Swagger UI), tags, exemplos prontos de payload e testes de contrato OpenAPI.
+  - Change `02-gateway-governance`: mascaramento de PII (CPF com validação de dígitos verificadores + e-mail), orçamento mensal por equipe (aviso em 80% + bloqueio HTTP `429` em 100%) e trilha de auditoria imutável (`GET /v1/audit` e `GET /v1/teams/{team_id}/budget`).
+- **Decisões humanas / Ajustes feitos:**
+  - Aplicado SDD pragmático para `StarletteDeprecationWarning`: corrigido via commit `chore(tests):` sem poluir `openspec/specs/` com detalhes de tooling.
+  - Antecipada a change `01b-gateway-openapi` antes de `02-gateway-governance` para que os novos endpoints já nasçam com documentação interativa e autenticação no Swagger.
+- **Erros / Correções necessárias:**
+  - Primeira tentativa de filtrar `StarletteDeprecationWarning` usou `:DeprecationWarning` no `pyproject.toml` e não silenciou o aviso; ajustado para `:Warning` após validação real no `pytest`.
+  - Na primeira implementação do cabeçalho `X-Orbita-Budget-Warning`, a IA enviou a mensagem em português com acentuação (`Atenção`, `orçamento`) dentro do header HTTP, causando `UnicodeDecodeError` no `starlette.testclient` (headers HTTP devem ser ASCII). Corrigido separando a mensagem amigável em pt-BR no JSON (`budget_warning`) de um valor estruturado ASCII-safe no header (`team=...; utilization_pct=...`).
