@@ -155,14 +155,20 @@ Para trocar qualquer modelo simulado por um LLM real sem alterar roteamento, PII
 
 ---
 
-## Testes, Lint e Validação SDD (OpenSpec)
+## Testes, Evals, Lint e Validação SDD (OpenSpec)
 
 ```bash
-# Rodar toda a suíte de testes automatizados (41 testes)
+# Rodar toda a suíte de testes automatizados (43 testes)
 uv run pytest -v
 
+# Rodar a suíte de evals de qualidade, roteamento e zero-leak de PII (12 casos)
+uv run python -m evals.run_evals
+
+# (Opcional) Exportar relatório de evals em JSON
+uv run python -m evals.run_evals --json-out data/eval_report.json
+
 # Verificar qualidade e estilo de código (Ruff)
-uv run ruff check src tests
+uv run ruff check src tests evals
 
 # Listar especificações consolidadas (OpenSpec)
 openspec list --specs

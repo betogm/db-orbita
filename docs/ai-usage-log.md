@@ -48,3 +48,11 @@ Este documento registra como ferramentas de IA foram utilizadas durante o desenv
 - **Erros / Correções necessárias:**
   - Dependência `python-multipart` não estava instalada para suportar `Form` e `UploadFile` no FastAPI; detectada antes da implementação e adicionada via `uv add python-multipart`.
   - Na primeira versão de `src/dev/cli.py`, o `typer.Typer()` com apenas um `@app.command("review")` colapsou o subcomando para o root CLI, fazendo os 3 testes do `CliRunner` falharem com `exit_code == 2`. Corrigido adicionando `@app.callback()` explícito para preservar `review` como subcomando.
+
+### Dia 4 — Suíte de Evals (`04-evals-suite`)
+- **Ferramenta / Assistente:** Antigravity CLI
+- **O que foi feito com apoio de IA:**
+  - Especificação (`04-evals-suite`), dataset versionado (`evals/cases.json` com 12 casos em 4 categorias: `routing`, `pii_safety`, `office_quality`, `dev_quality`) e runner CLI determinístico (`evals/run_evals.py`) com spy de zero-leak de PII no `ModelProvider` e relatório Rich.
+  - Integração dos evals como *quality gate* no `pytest` (`tests/evals/test_eval_suite.py`).
+- **Decisões humanas / Ajustes feitos:**
+  - Optado por avaliadores determinísticos offline (rubricas estruturais + zero-leak) no MVA para rodar em `< 2s` no CI sem custo/flakiness, deixando LLM-as-a-Judge documentado como evolução de produção na arquitetura e roadmap.
