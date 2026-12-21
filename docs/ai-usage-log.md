@@ -56,3 +56,22 @@ Este documento registra como ferramentas de IA foram utilizadas durante o desenv
   - Integração dos evals como *quality gate* no `pytest` (`tests/evals/test_eval_suite.py`).
 - **Decisões humanas / Ajustes feitos:**
   - Optado por avaliadores determinísticos offline (rubricas estruturais + zero-leak) no MVA para rodar em `< 2s` no CI sem custo/flakiness, deixando LLM-as-a-Judge documentado como evolução de produção na arquitetura e roadmap.
+
+### Etapa Final — Arquitetura, Roadmap e Revisão de Entrega
+- **Ferramenta / Assistente:** Antigravity CLI
+- **O que foi feito com apoio de IA:**
+  - Redação estruturada de `docs/architecture.md` (diagrama Mermaid da plataforma completa, matriz de trade-offs/ADRs e tabela MVA vs. 20 clientes com sinais objetivos de gatilho) e `docs/roadmap.md` (4 fases de 12 meses + gatilhos de reordenação).
+  - Estruturação do roteiro cronometrado de 20 minutos em `docs/presentation-script.md` e checagem final dos 7 entregáveis (`pytest`, `evals`, `ruff`, `openspec`).
+- **Decisões humanas / Ajustes feitos:**
+  - Garantia de consistência total entre o que foi realmente implementado no código (SQLite + chave composta, `SUM(cost_usd)`, `APIKeyHeader`, Office Web, Dev CLI) e o que foi documentado como MVA vs. evolução para 20 clientes.
+
+---
+
+## Síntese: O que funcionou bem vs. o que exigiu correção humana
+
+1. **Onde a IA gerou mais alavancagem:**
+   - Aceleração do ciclo SDD (estruturar specs OpenSpec verificáveis antes de escrever código), geração de boilerplate FastAPI/Pydantic/pytest e cobertura rápida de cenários de isolamento e borda.
+2. **Onde a intervenção humana foi essencial (e o que precisou corrigir):**
+   - **Qualidade de código / padrões atuais:** substituição de `Depends()` em valor default (`ruff B008`) por `Annotated[..., Depends(...)]`.
+   - **Bugs sutis pegos por testes reais:** (a) acentuação pt-BR enviada em header HTTP (`X-Orbita-Budget-Warning`) quebrando encoding ASCII no `TestClient`; (b) comportamento de subcomando único do `Typer` exigindo `@app.callback()`; (c) filtro `filterwarnings` do pytest precisando de `:Warning` em vez de `:DeprecationWarning`; (d) dependência `python-multipart` necessária para `Form`/`UploadFile`.
+   - **Decisões de produto e SDD pragmático:** pivotar o Órbita Office de CLI para interface web (`src/office/app.py`) pensando na persona não técnica, antecipar `01b-gateway-openapi` para melhorar a demo no Swagger e tratar ajustes de tooling via commits `chore:` sem poluir `openspec/specs/`.
