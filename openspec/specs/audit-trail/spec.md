@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change 02-gateway-governance. Update Purpose after archive.
+Garantir rastreabilidade imutável de todas as requisições governadas (concluídas ou bloqueadas por orçamento) no Órbita Gateway, com consulta estritamente isolada por tenant.
 
 ## Requirements
 

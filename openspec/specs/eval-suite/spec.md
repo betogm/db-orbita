@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change 04-evals-suite. Update Purpose after archive.
+Avaliar continuamente a qualidade das respostas, a precisão do roteamento custo × complexidade e a garantia de zero vazamento de PII por meio de dataset versionado e quality gate automatizado.
 
 ## Requirements
 

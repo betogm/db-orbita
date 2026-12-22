@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change 03-prototypes-office-dev. Update Purpose after archive.
+Fornecer a interface web desacoplada do Órbita Office para resumo e extração de ações de atas e e-mails corporativos via Órbita Gateway, exibindo visibilidade de PII mascarada, modelo, custo e alertas de orçamento.
 
 ## Requirements
 

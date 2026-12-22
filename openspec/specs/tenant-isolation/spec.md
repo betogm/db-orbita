@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change 01-gateway-core. Update Purpose after archive.
+Autenticar cada requisição por chave de cliente (`X-API-Key`) e garantir isolamento lógico estrito de equipes, dados, consumo e auditoria entre tenants distintos na Plataforma Órbita.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change 03-prototypes-office-dev. Update Purpose after archive.
+Fornecer a CLI desacoplada do Órbita Dev para revisão automatizada de git diff/PR via API HTTP do Órbita Gateway, com roteamento para modelo de raciocínio e tratamento limpo de erros de governança.
 
 ## Requirements
 

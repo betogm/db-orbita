@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change 01b-gateway-openapi. Update Purpose after archive.
+Publicar documentação interativa OpenAPI/Swagger do Órbita Gateway com autenticação global via `APIKeyHeader` (`X-API-Key`), tags organizadas, exemplos prontos de payload e respostas de erro documentadas.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change 02-gateway-governance. Update Purpose after archive.
+Controlar o orçamento mensal de uso de IA por equipe dentro de cada tenant, emitindo avisos preventivos no limiar configurado (padrão 80%) e bloqueando novas requisições com HTTP 429 ao atingir 100%.
 
 ## Requirements
 

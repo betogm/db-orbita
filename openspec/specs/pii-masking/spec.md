@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change 02-gateway-governance. Update Purpose after archive.
+Detectar e mascarar dados pessoais brasileiros (CPF formatado ou 11 dígitos com dígitos verificadores válidos e endereços de e-mail) antes de qualquer envio ao provedor de modelo de IA.
 
 ## Requirements
 

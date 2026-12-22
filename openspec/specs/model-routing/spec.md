@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change 01-gateway-core. Update Purpose after archive.
+Rotear requisições de inferência de forma determinística entre modelos rápido/econômico (`orbita-fast`) e de raciocínio/custo maior (`orbita-reasoning`), com interface plugável de provedores e cálculo transparente de tokens e custo.
 
 ## Requirements
 
