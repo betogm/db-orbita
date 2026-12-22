@@ -55,7 +55,10 @@ flowchart LR
 ### Como rodar
 ```bash
 # Com o Gateway rodando na porta 8000:
-# Revisar alterações locais (git diff)
+# Modo interativo (REPL com /diff, /staged, /budget, /audit, /help, /exit e consumo em tempo real)
+uv run python -m src.dev.cli chat --team engenharia --user dev@vertice.com.br
+
+# Modo one-shot: revisar alterações locais (git diff)
 uv run python -m src.dev.cli review --team engenharia --user dev@vertice.com.br
 
 # Revisar alterações staged (git diff --staged)

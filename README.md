@@ -8,7 +8,7 @@ A **Órbita** organiza o acesso corporativo a modelos de IA em um monorepo com *
 
 - **Órbita Gateway (`src/gateway/`)**: camada única de acesso aos modelos de IA com isolamento multi-tenant, roteamento custo × complexidade, orçamento mensal por equipe (aviso em 80% e bloqueio `HTTP 429` em 100%), trilha de auditoria imutável e mascaramento de PII (CPF e e-mail) antes de enviar o prompt ao modelo.
 - **Órbita Office (`src/office/app.py`)**: interface web simples (FastAPI + HTML) para áreas não técnicas (resumo e extração de ações de atas/e-mails corporativos com proteção de PII).
-- **Órbita Dev (`src/dev/cli.py`)**: CLI *one-shot* (Typer + Rich) integrada ao fluxo de engenharia (revisão automatizada de `git diff` / PR).
+- **Órbita Dev (`src/dev/cli.py`)**: CLI (Typer + Rich) com modo *one-shot* (`review` de `git diff` / PR) e modo interativo (`chat` com slash commands `/diff`, `/budget`, `/audit` e consumo ao vivo).
 
 ---
 
@@ -113,9 +113,12 @@ uv run uvicorn src.office.app:app --reload --port 8001
 ```
 Abra `http://127.0.0.1:8001` no navegador, cole uma ata/e-mail (ou anexe um arquivo `.txt`/`.md`) e clique em **Resumir com Órbita Gateway**.
 
-### Órbita Dev (CLI integrada ao `git diff`)
+### Órbita Dev (CLI interativa e revisão de `git diff`)
 ```bash
-# Revisar alterações locais no repositório (git diff)
+# Modo interativo (estilo REPL com slash commands /diff, /staged, /budget, /audit, /help, /exit e consumo ao vivo)
+uv run python -m src.dev.cli chat --team engenharia --user dev@vertice.com.br
+
+# Modo one-shot (ideal para CI/git hooks): revisar alterações locais (git diff)
 uv run python -m src.dev.cli review --team engenharia --user dev@vertice.com.br
 
 # Revisar alterações staged (git diff --staged)
@@ -158,7 +161,7 @@ Para trocar qualquer modelo simulado por um LLM real sem alterar roteamento, PII
 ## Testes, Evals, Lint e Validação SDD (OpenSpec)
 
 ```bash
-# Rodar toda a suíte de testes automatizados (43 testes)
+# Rodar toda a suíte de testes automatizados (45 testes)
 uv run pytest -v
 
 # Rodar a suíte de evals de qualidade, roteamento e zero-leak de PII (12 casos)

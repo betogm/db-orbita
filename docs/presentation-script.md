@@ -38,10 +38,13 @@ Abrir no navegador:
 git log --oneline -n 12
 openspec list --specs
 
-# 2. Demonstrar Órbita Dev CLI revisando um diff (roteia para orbita-reasoning)
+# 2. Demonstrar Órbita Dev CLI no modo interativo (perguntas, /diff, /budget, /audit, /exit)
+uv run python -m src.dev.cli chat --team engenharia --user dev@vertice.com.br
+
+# (Ou one-shot para CI/git hooks)
 uv run python -m src.dev.cli review --team engenharia --user dev@vertice.com.br
 
-# 3. Demonstrar testes automatizados (43/43) e suíte de Evals (12/12)
+# 3. Demonstrar testes automatizados (45/45) e suíte de Evals (12/12)
 uv run pytest -q
 uv run python -m evals.run_evals
 ```

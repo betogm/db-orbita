@@ -65,6 +65,13 @@ Este documento registra como ferramentas de IA foram utilizadas durante o desenv
 - **Decisões humanas / Ajustes feitos:**
   - Garantia de consistência total entre o que foi realmente implementado no código (SQLite + chave composta, `SUM(cost_usd)`, `APIKeyHeader`, Office Web, Dev CLI) e o que foi documentado como MVA vs. evolução para 20 clientes.
 
+### Polimento — Modo Interativo do Órbita Dev (`05-dev-interactive-cli`)
+- **Ferramenta / Assistente:** Antigravity CLI
+- **O que foi feito com apoio de IA:**
+  - Change `05-dev-interactive-cli` adicionando o subcomando interativo `chat` em `src/dev/cli.py` com slash commands (`/diff`, `/staged`, `/budget`, `/audit`, `/help`, `/exit`) e métricas de consumo por turno, por sessão e orçamento mensal da equipe.
+- **Erros / Correções necessárias:**
+  - No primeiro layout, a linha de métricas (modelo, tokens, custo, sessão e PII) foi colocada no `subtitle` do `rich.panel.Panel` e acabou truncada em terminais de 80 colunas (pego imediatamente pelo teste do `CliRunner`). Movida para o rodapé interno do painel para garantir legibilidade total em qualquer largura de terminal.
+
 ---
 
 ## Síntese: O que funcionou bem vs. o que exigiu correção humana
